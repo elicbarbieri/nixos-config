@@ -73,6 +73,19 @@ in
     ACTION=="add|change", KERNEL=="sdb", ATTR{queue/iosched/low_latency}="0"
   '';
 
+  # - sorts before 10-ethernet-legacy-names (first match wins, no merge) → its [Link] restated
+  systemd.network.links."05-onboard-nic-no-eee" = {
+    matchConfig.Path = "pci-0000:00:19.0";
+    linkConfig = {
+      NamePolicy = "keep";
+      MACAddressPolicy = "persistent";
+    };
+    extraConfig = ''
+      [EnergyEfficientEthernet]
+      Enable=false
+    '';
+  };
+
   # Enable mdadm for RAID5 array management
   boot.swraid.enable = true;
   boot.swraid.mdadmConf = ''
